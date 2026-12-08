@@ -479,8 +479,8 @@ To run a list of programs, build the testbench once (every ROM is in it), then r
 
 ```bash
 make sim_core                    # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.0.0 --TESTS_LIST=test_041_eint_reti,test_umul16
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.0.0 --TESTS_LIST=test_033_mul --MODEL=sbi --REGFILE_SYNC_READ=true
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_041_eint_reti,test_umul16
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_033_mul --MODEL=sbi --REGFILE_SYNC_READ=true
 ```
 
 To add a program: the `.psm` (or `.c`) file, its `gen_<name>` entry (with `entity : ROM_<name>`) in the `generate` section and in the `generate` list of `sim_core`, its name in `C_TESTS` and its ROM instance (same position) in `tb_OpenBlaze8_rom`, a `sim_core_<name>` target and the name in the `TESTS_LIST` of the list targets in [OpenBlaze8.core](OpenBlaze8.core), then `make mk/targets.txt` and `make ci_generate`. A program ends with `OUTPUT 0xFA` (OK) or `0xED` (KO) to port 0xE0.

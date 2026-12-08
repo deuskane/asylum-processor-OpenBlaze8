@@ -28,9 +28,13 @@ CAPI=2:
 #                               read_strobe / write_strobe,
 #                               REGFILE_SYNC_READ = false by default,
 #                               generic checks, lint_ghdl targets
+# 2026-12-08  2.1.0    mrosiere Register file, scratch-pad RAM and stack with
+#                               SIM_RANDOM_INIT = true : pseudo-random initial
+#                               content in simulation (ram >= 1.4.0, stack >=
+#                               1.3.0), no effect on synthesis
 #-----------------------------------------------------------------------------
 
-name        : asylum:processor:OpenBlaze8:2.0.0
+name        : asylum:processor:OpenBlaze8:2.1.0
 description : OpenBlaze8
 
 generate:

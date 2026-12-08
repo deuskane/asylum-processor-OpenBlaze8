@@ -18,6 +18,7 @@
 -- Date        Version  Author  Description
 -- 2014-05-21  1.0      mrosiere	Created
 -- 2025-11-05  1.1      mrosiere Add parameter for sync/async regfile
+-- 2026-12-08  1.2      mrosiere SIM_RANDOM_INIT => true (simulation only)
 -------------------------------------------------------------------------------
 
 library ieee;
