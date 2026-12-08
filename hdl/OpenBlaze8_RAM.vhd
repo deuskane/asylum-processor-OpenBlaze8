@@ -57,11 +57,16 @@ begin  -- rtl
   -- RAM output
   -----------------------------------------------------------------------------
 
+  -- SIM_RANDOM_INIT => true : simulation only, no effect on synthesis. The
+  -- scratchpad RAM starts with a pseudo-random content, like the unknown
+  -- power-up content of the FPGA RAM, instead of 'U' : a FETCH of a word
+  -- never stored gives a defined value instead of propagating 'X'.
   ins_RAM : ram_1r1w
     generic map (
-      WIDTH     => size_data
-     ,DEPTH     => size_ram
-     ,SYNC_READ => false 
+      WIDTH           => size_data
+     ,DEPTH           => size_ram
+     ,SYNC_READ       => false
+     ,SIM_RANDOM_INIT => true
       )
     port map(
       clk_i   => clock_i

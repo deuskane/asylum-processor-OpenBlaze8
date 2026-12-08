@@ -370,8 +370,9 @@ filesets:
     logical_name : asylum
     depend       :
       - asylum:utils:pkg
-      - ">=asylum:component:ram:1.0.0"
-      - ">=asylum:component:stack:1.2.0"
+      # SIM_RANDOM_INIT (pseudo-random initial content in simulation)
+      - ">=asylum:component:ram:1.4.0"
+      - ">=asylum:component:stack:1.3.0"
       
   #---------------------------------------
   # Testbench Files

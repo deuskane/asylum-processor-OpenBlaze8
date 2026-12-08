@@ -57,13 +57,19 @@ begin  -- rtl
   -----------------------------------------------------------------------------
   -- Stack output
   -----------------------------------------------------------------------------
+  -- SIM_RANDOM_INIT => true : simulation only, no effect on synthesis. The
+  -- stack RAM starts with a pseudo-random content, like the unknown
+  -- power-up content of the FPGA RAM, instead of 'U' : a RETURN on an
+  -- empty stack jumps to a defined address (as on silicon) instead of
+  -- stopping the simulation on 'X'.
   ins_stack : stack
   -- =====[ Parameters ]==========================
   generic map(
-     WIDTH     => size_addr_inst
-    ,DEPTH     => size_stack
-    ,OVERWRITE => 1
-    ,CYCLIC_PTR=> true   -- KCPSM3 : a RETURN on an empty stack moves the pointer
+     WIDTH           => size_addr_inst
+    ,DEPTH           => size_stack
+    ,OVERWRITE       => 1
+    ,CYCLIC_PTR      => true   -- KCPSM3 : a RETURN on an empty stack moves the pointer
+    ,SIM_RANDOM_INIT => true
      )
   -- =====[ Interfaces ]==========================
   port map(

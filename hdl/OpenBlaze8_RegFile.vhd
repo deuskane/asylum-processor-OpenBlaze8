@@ -62,11 +62,17 @@ begin  -- rtl
   -----------------------------------------------------------------------------
   -- RegFile output
   -----------------------------------------------------------------------------
+  -- SIM_RANDOM_INIT => true : simulation only, no effect on synthesis. The
+  -- registers start with a pseudo-random content, like the unknown
+  -- power-up content of the FPGA RAM, instead of 'U' : a register read
+  -- before any write gives a defined value and the simulation goes on
+  -- instead of propagating 'X'.
   RAMx : ram_1r1w
     generic map (
-      WIDTH     => size_data
-     ,DEPTH     => nb_reg
-     ,SYNC_READ => SYNC_READ 
+      WIDTH           => size_data
+     ,DEPTH           => nb_reg
+     ,SYNC_READ       => SYNC_READ
+     ,SIM_RANDOM_INIT => true
       )
     port map(
       clk_i   => clock_i
@@ -82,9 +88,10 @@ begin  -- rtl
 
   RAMy : ram_1r1w
     generic map (
-      WIDTH     => size_data
-     ,DEPTH     => nb_reg
-     ,SYNC_READ => SYNC_READ
+      WIDTH           => size_data
+     ,DEPTH           => nb_reg
+     ,SYNC_READ       => SYNC_READ
+     ,SIM_RANDOM_INIT => true
       )
     port map(
       clk_i   => clock_i
