@@ -271,6 +271,10 @@ The CALL / RETURN stack is an `asylum:component:stack` (`OVERWRITE = 1`, `CYCLIC
 
 KCPSM3 also writes the current address into the stack entry at its pointer on every instruction (32 entries, 31 levels): after more than 31 nested CALL, or a RETURN on an empty stack, it returns to an address that depends on these writes, which OpenBlaze8 does not reproduce. Programs that stay within 31 levels and never return on an empty stack behave the same.
 
+### Initial content of the memories (simulation)
+
+The register file (its two `ram_1r1w`), the scratch-pad RAM and the stack set `SIM_RANDOM_INIT = true` of `asylum:component:ram` and `asylum:component:stack`: in simulation only, they start with a pseudo-random content (the same at every run, different for each memory), like the unknown power-up content of the FPGA, instead of `'U'`. A register or a RAM word read before any write gives a defined value, and a RETURN on an empty stack jumps to a defined address and the program goes on, as on silicon, instead of stopping the simulation on `'X'`. No effect on synthesis (no initial value). No generic: OpenBlaze8 always does it.
+
 ### Reset and clock enable
 
 `reset_i` is synchronous; the core leaves the reset 2 clock edges after its release, as KCPSM3 (2 flip-flops). These 2 edges are counted whether `clock_enable_i` is high or not: keep the clock enable high during the reset and the 2 cycles after it to start in step with a KCPSM3 clocked by the enabled edges. After that, `clock_enable_i = 0` freezes every register of the core.
@@ -314,7 +318,7 @@ The pBlazIDE syntax (`type: pblazeide`, used by the test programs) names some in
 | `0000` | `SLA` | C | `1000` | `SRA` | C |
 | `0010` | `RL` | bit 7 | `1100` | `RR` | bit 0 |
 
-Compatibility with KCPSM3: same encodings, same cycle count per instruction, same port and interrupt timing (the testbench compares every port at every cycle with the Xilinx `kcpsm3` netlist). Differences: the stack beyond 31 levels or on a RETURN with an empty stack (see [Stack](#stack)), the clock enable during the 2 cycles after the reset (see [Reset and clock enable](#reset-and-clock-enable)), and the generics (stack, RAM and program sizes, synchronous register file) that KCPSM3 does not have. The register file and the scratch-pad RAM are not reset, as in KCPSM3, but they start undefined (`'U'` in simulation) where the `kcpsm3` model starts with zeros: a program must initialize what it reads.
+Compatibility with KCPSM3: same encodings, same cycle count per instruction, same port and interrupt timing (the testbench compares every port at every cycle with the Xilinx `kcpsm3` netlist). Differences: the stack beyond 31 levels or on a RETURN with an empty stack (see [Stack](#stack)), the clock enable during the 2 cycles after the reset (see [Reset and clock enable](#reset-and-clock-enable)), and the generics (stack, RAM and program sizes, synchronous register file) that KCPSM3 does not have. The register file and the scratch-pad RAM are not reset, as in KCPSM3, but they start with a pseudo-random content in simulation (see [Initial content of the memories](#initial-content-of-the-memories-simulation)) where the `kcpsm3` model starts with zeros: a program must initialize what it reads.
 
 ## Registers
 
@@ -475,8 +479,8 @@ To run a list of programs, build the testbench once (every ROM is in it), then r
 
 ```bash
 make sim_core                    # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.0.0 --TESTS_LIST=test_041_eint_reti,test_umul16
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.0.0 --TESTS_LIST=test_033_mul --MODEL=sbi --REGFILE_SYNC_READ=true
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_041_eint_reti,test_umul16
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_033_mul --MODEL=sbi --REGFILE_SYNC_READ=true
 ```
 
 To add a program: the `.psm` (or `.c`) file, its `gen_<name>` entry (with `entity : ROM_<name>`) in the `generate` section and in the `generate` list of `sim_core`, its name in `C_TESTS` and its ROM instance (same position) in `tb_OpenBlaze8_rom`, a `sim_core_<name>` target and the name in the `TESTS_LIST` of the list targets in [OpenBlaze8.core](OpenBlaze8.core), then `make mk/targets.txt` and `make ci_generate`. A program ends with `OUTPUT 0xFA` (OK) or `0xED` (KO) to port 0xE0.
@@ -488,8 +492,8 @@ Outside the CI, GHDL writes a waveform `dut.fst`.
 | Core | Repository | Purpose |
 |------|------------|---------|
 | `asylum:utils:pkg` | [asylum-utils-pkg](https://github.com/deuskane/asylum-utils-pkg) | Common packages (`sbi_pkg`, `math_pkg`); the testbench needs >= 1.10.0 (`string_pkg` lists of `TESTS_LIST`) |
-| `asylum:component:ram` | [asylum-component-ram](https://github.com/deuskane/asylum-component-ram) | `ram_1r1w`: register file and scratch-pad RAM |
-| `asylum:component:stack` | [asylum-component-stack](https://github.com/deuskane/asylum-component-stack) | CALL / RETURN stack (>= 1.2.0, cyclic pointer and synchronous reset) |
+| `asylum:component:ram` | [asylum-component-ram](https://github.com/deuskane/asylum-component-ram) | `ram_1r1w`: register file and scratch-pad RAM (>= 1.4.0, `SIM_RANDOM_INIT`) |
+| `asylum:component:stack` | [asylum-component-stack](https://github.com/deuskane/asylum-component-stack) | CALL / RETURN stack (>= 1.3.0: cyclic pointer, synchronous reset, `SIM_RANDOM_INIT`) |
 | `asylum:utils:generators` | [asylum-utils-generators](https://github.com/deuskane/asylum-utils-generators) | `pbcc_gen`: test programs to ROM (picoasm, SDCC) |
 | `asylum:utils:ghdl_synth` | [asylum-utils-generators](https://github.com/deuskane/asylum-utils-generators) | `ghdl --synth` check of the `lint_ghdl_synth_*` targets |
 | `asylum:utils:yosys_synth` | [asylum-utils-generators](https://github.com/deuskane/asylum-utils-generators) | Yosys synthesis of the `syn_*` targets (Artix-7 and sky130) |
