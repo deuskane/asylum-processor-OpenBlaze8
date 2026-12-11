@@ -1,10 +1,10 @@
+_sim_core                         : Simulation of OpenBlaze8 in lock-step with kcpsm3, KCPSM3 timing (asynchronous register file) - build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (programs of TESTS_LIST)
 default                           : Default Target
 lint_ghdl                         : Lint with GHDL (-Wall analysis and elaboration of sbi_OpenBlaze8_wrapper)
 lint_ghdl_synth_core_default      : Synthesis check of OpenBlaze8, default generics (KCPSM3, asynchronous register file)
 lint_ghdl_synth_core_small        : Synthesis check of OpenBlaze8, small configuration (stack 8, RAM 16, 256 instructions)
 lint_ghdl_synth_sbi_default       : Synthesis check of sbi_OpenBlaze8_wrapper, default generics (asynchronous register file)
 lint_ghdl_synth_sbi_ram256        : Synthesis check of sbi_OpenBlaze8_wrapper, RAM 256, synchronous register file (PicoSoC)
-sim_core                          : Simulation of OpenBlaze8 in lock-step with kcpsm3, KCPSM3 timing (asynchronous register file) - build only (programs of TESTS_LIST)
 sim_core_regfile_sync             : Simulation of OpenBlaze8 in lock-step with kcpsm3, synchronous register file - every program
 sim_core_test_000_default         : Simulation of OpenBlaze8 in lock-step with kcpsm3 - program sim/testbench-asm/test_000_default.psm, default program (writes the OK trigger)
 sim_core_test_001_test_ok         : Simulation of OpenBlaze8 in lock-step with kcpsm3 - program sim/testbench-asm/test_001_test_ok.psm, OK trigger only
