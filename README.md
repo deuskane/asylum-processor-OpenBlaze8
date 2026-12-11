@@ -449,7 +449,7 @@ Checks are the `=> OK` lines of the log of `sim_core_<name>`: `port_id` / `out_p
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | `OpenBlaze8` | HDL fileset only (not a simulation) |
-| `sim_core` | `tb_OpenBlaze8` | Reference configuration: `OpenBlaze8`, KCPSM3 timing (`REGFILE_SYNC_READ = false`): build and elaboration only (`TESTS_LIST` empty), base of the program targets and of the list runs |
+| `_sim_core` | `tb_OpenBlaze8` | Reference configuration: `OpenBlaze8`, KCPSM3 timing (`REGFILE_SYNC_READ = false`): build and elaboration only (`TESTS_LIST` empty, no check), base of the program targets and of the list runs |
 | `sim_core_<name>` | `tb_OpenBlaze8` | One target per program (49 targets, 1486 checks in all) |
 | `sim_core_regfile_sync` | `tb_OpenBlaze8` | `OpenBlaze8` with `REGFILE_SYNC_READ = true`, every program (1486 checks) |
 | `sim_sbi_regfile_sync` | `tb_OpenBlaze8` | `sbi_OpenBlaze8` with `REGFILE_SYNC_READ = true` (as in PicoSoC), random `cke_i` and `ready`, every program (1486 checks) |
@@ -459,7 +459,7 @@ Checks are the `=> OK` lines of the log of `sim_core_<name>`: `port_id` / `out_p
 
 The reference configuration of the testbench has a build-only base target and one target per program: one CI job per program, a failure is isolated. The other configurations have one target that runs every program: the `TEST <i>/<N>` header names a failing program. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
 
-Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-processor-OpenBlaze8/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys, picoasm, PicoBlaze SDCC). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
+Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-processor-OpenBlaze8/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys, picoasm, PicoBlaze SDCC). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`. Build-only targets start with `_`: they are not in the CI nor in `make nonreg_sim`, run them with `make _sim_<name>`.
 
 ### How to Run
 
@@ -478,12 +478,12 @@ make TARGETS_FILTER=eint nonreg_sim
 To run a list of programs, build the testbench once (every ROM is in it), then run the list without recompiling, with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
 
 ```bash
-make sim_core                    # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_041_eint_reti,test_umul16
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_033_mul --MODEL=sbi --REGFILE_SYNC_READ=true
+make _sim_core                   # build and elaboration (TESTS_LIST empty)
+fusesoc --cores-root . run --build-root build --no-export --run --target _sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_041_eint_reti,test_umul16
+fusesoc --cores-root . run --build-root build --no-export --run --target _sim_core asylum:processor:OpenBlaze8:2.1.0 --TESTS_LIST=test_033_mul --MODEL=sbi --REGFILE_SYNC_READ=true
 ```
 
-To add a program: the `.psm` (or `.c`) file, its `gen_<name>` entry (with `entity : ROM_<name>`) in the `generate` section and in the `generate` list of `sim_core`, its name in `C_TESTS` and its ROM instance (same position) in `tb_OpenBlaze8_rom`, a `sim_core_<name>` target and the name in the `TESTS_LIST` of the list targets in [OpenBlaze8.core](OpenBlaze8.core), then `make mk/targets.txt` and `make ci_generate`. A program ends with `OUTPUT 0xFA` (OK) or `0xED` (KO) to port 0xE0.
+To add a program: the `.psm` (or `.c`) file, its `gen_<name>` entry (with `entity : ROM_<name>`) in the `generate` section and in the `generate` list of `_sim_core`, its name in `C_TESTS` and its ROM instance (same position) in `tb_OpenBlaze8_rom`, a `sim_core_<name>` target and the name in the `TESTS_LIST` of the list targets in [OpenBlaze8.core](OpenBlaze8.core), then `make mk/targets.txt` and `make ci_generate`. A program ends with `OUTPUT 0xFA` (OK) or `0xED` (KO) to port 0xE0.
 
 Outside the CI, GHDL writes a waveform `dut.fst`.
 
